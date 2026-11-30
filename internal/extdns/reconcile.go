@@ -7,7 +7,6 @@ import (
 
 	"k8s.io/apimachinery/pkg/labels"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
-	v1alpha1 "sigs.k8s.io/external-dns/apis/v1alpha1"
 )
 
 type Reconciler struct {
@@ -26,16 +25,16 @@ type Stats struct {
 // Reconcile drives the desired DNSEndpoint set into the cluster: creating
 // missing entries, updating drifted ones, and deleting those no longer
 // desired. The desired map is consumed (entries are deleted as processed).
-func (r *Reconciler) Reconcile(ctx context.Context, desired map[string]*v1alpha1.DNSEndpoint) (Stats, error) {
+func (r *Reconciler) Reconcile(ctx context.Context, desired map[string]*DNSEndpoint) (Stats, error) {
 	var stats Stats
 
-	list := v1alpha1.DNSEndpointList{}
+	list := DNSEndpointList{}
 	selector := labels.Set{SiteIDLabel: r.SiteID}.AsSelector()
 	if err := r.Client.List(ctx, &list, ctrlclient.InNamespace(r.Namespace), ctrlclient.MatchingLabelsSelector{Selector: selector}); err != nil {
 		return stats, fmt.Errorf("list existing: %w", err)
 	}
 
-	existing := make(map[string]*v1alpha1.DNSEndpoint)
+	existing := make(map[string]*DNSEndpoint)
 	for i := range list.Items {
 		item := list.Items[i]
 		existing[item.Name] = &item

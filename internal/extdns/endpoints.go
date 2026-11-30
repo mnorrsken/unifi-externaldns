@@ -8,8 +8,6 @@ import (
 	"strings"
 
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	v1alpha1 "sigs.k8s.io/external-dns/apis/v1alpha1"
-	"sigs.k8s.io/external-dns/endpoint"
 
 	"github.com/mnorrsken/unifi-externaldns/internal/networkapi"
 )
@@ -26,8 +24,8 @@ func sanitizeHost(raw string) string {
 	return strings.Trim(host, "-")
 }
 
-func (r *Reconciler) buildDNSEndpoint(name, host, ip string) *v1alpha1.DNSEndpoint {
-	return &v1alpha1.DNSEndpoint{
+func (r *Reconciler) buildDNSEndpoint(name, host, ip string) *DNSEndpoint {
+	return &DNSEndpoint{
 		TypeMeta: v1.TypeMeta{
 			APIVersion: "externaldns.k8s.io/v1alpha1",
 			Kind:       "DNSEndpoint",
@@ -39,11 +37,11 @@ func (r *Reconciler) buildDNSEndpoint(name, host, ip string) *v1alpha1.DNSEndpoi
 				SiteIDLabel: r.SiteID,
 			},
 		},
-		Spec: v1alpha1.DNSEndpointSpec{
-			Endpoints: []*endpoint.Endpoint{
+		Spec: DNSEndpointSpec{
+			Endpoints: []*Endpoint{
 				{
 					DNSName:    fmt.Sprintf("%s.%s", host, r.DomainSuffix),
-					RecordTTL:  endpoint.TTL(defaultTTL),
+					RecordTTL:  defaultTTL,
 					RecordType: "A",
 					Targets:    []string{ip},
 				},
@@ -55,8 +53,8 @@ func (r *Reconciler) buildDNSEndpoint(name, host, ip string) *v1alpha1.DNSEndpoi
 // Desired produces the DNSEndpoint set that should exist for the given leases.
 // Leases without a usable hostname or IP are skipped; the map key is the
 // sanitized hostname (used as metadata.name).
-func (r *Reconciler) Desired(leases []networkapi.Lease) map[string]*v1alpha1.DNSEndpoint {
-	items := make(map[string]*v1alpha1.DNSEndpoint)
+func (r *Reconciler) Desired(leases []networkapi.Lease) map[string]*DNSEndpoint {
+	items := make(map[string]*DNSEndpoint)
 	for _, l := range leases {
 		name := sanitizeHost(l.Hostname)
 		if name == "" || l.IP == "" {

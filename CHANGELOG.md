@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Versions follow `vMAJOR.MINOR.PATCH`.
 
+## v0.1.6
+
+### Changed
+- **Dependencies** — dropped `sigs.k8s.io/external-dns`. The `DNSEndpoint` types are now defined locally in `internal/extdns/types.go` with the same JSON fields as the CRD. Behaviour is unchanged.
+
 ## v0.1.5
 
 ### Changed

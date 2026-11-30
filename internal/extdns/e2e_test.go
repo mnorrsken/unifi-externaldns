@@ -8,7 +8,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
-	v1alpha1 "sigs.k8s.io/external-dns/apis/v1alpha1"
 
 	"github.com/mnorrsken/unifi-externaldns/internal/extdns"
 	"github.com/mnorrsken/unifi-externaldns/internal/mock"
@@ -73,8 +72,8 @@ var _ = Describe("end-to-end with mock server and fake k8s client", Ordered, fun
 		Expect(ok).To(BeTrue())
 		Expect(ep.Spec.Endpoints[0].DNSName).To(Equal("Laptop-1.lan"))
 
-		listBySite := func() []v1alpha1.DNSEndpoint {
-			var list v1alpha1.DNSEndpointList
+		listBySite := func() []extdns.DNSEndpoint {
+			var list extdns.DNSEndpointList
 			Expect(k8sClient.List(ctx, &list, ctrlclient.MatchingLabels{extdns.SiteIDLabel: r.SiteID})).To(Succeed())
 			return list.Items
 		}
@@ -97,12 +96,12 @@ var _ = Describe("end-to-end with mock server and fake k8s client", Ordered, fun
 		Expect(err).NotTo(HaveOccurred())
 		Expect(stats).To(Equal(extdns.Stats{Updated: 1}))
 
-		var obj v1alpha1.DNSEndpoint
+		var obj extdns.DNSEndpoint
 		Expect(k8sClient.Get(ctx, ctrlclient.ObjectKey{Name: "my-device", Namespace: r.Namespace}, &obj)).To(Succeed())
 		Expect(obj.Spec.Endpoints[0].Targets).To(ConsistOf("10.99.99.99"))
 
 		// Emptying the desired set deletes everything we created.
-		stats, err = r.Reconcile(ctx, map[string]*v1alpha1.DNSEndpoint{})
+		stats, err = r.Reconcile(ctx, map[string]*extdns.DNSEndpoint{})
 		Expect(err).NotTo(HaveOccurred())
 		Expect(stats).To(Equal(extdns.Stats{Deleted: 11}))
 		Expect(listBySite()).To(BeEmpty())
@@ -112,8 +111,8 @@ var _ = Describe("end-to-end with mock server and fake k8s client", Ordered, fun
 // copyDesired returns a deep copy of the map. Reconcile mutates its input
 // (deletes consumed keys), so callers that need to reuse the set must pass a
 // fresh map each time.
-func copyDesired(in map[string]*v1alpha1.DNSEndpoint) map[string]*v1alpha1.DNSEndpoint {
-	out := make(map[string]*v1alpha1.DNSEndpoint, len(in))
+func copyDesired(in map[string]*extdns.DNSEndpoint) map[string]*extdns.DNSEndpoint {
+	out := make(map[string]*extdns.DNSEndpoint, len(in))
 	for k, v := range in {
 		out[k] = v.DeepCopy()
 	}

@@ -10,7 +10,6 @@ import (
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 	ctrlclient "sigs.k8s.io/controller-runtime/pkg/client"
-	v1alpha1 "sigs.k8s.io/external-dns/apis/v1alpha1"
 )
 
 func NewKubeClient() (ctrlclient.Client, error) {
@@ -23,7 +22,7 @@ func NewKubeClient() (ctrlclient.Client, error) {
 	if err := clientgoscheme.AddToScheme(scheme); err != nil {
 		return nil, fmt.Errorf("add core scheme: %w", err)
 	}
-	if err := v1alpha1.AddToScheme(scheme); err != nil {
+	if err := AddToScheme(scheme); err != nil {
 		return nil, fmt.Errorf("add externaldns scheme: %w", err)
 	}
 	return ctrlclient.New(cfg, ctrlclient.Options{Scheme: scheme})

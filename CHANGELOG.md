@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Versions follow `vMAJOR.MINOR.PATCH`.
 
+## v0.1.7
+
+### Changed
+- **Kubernetes deps** — `k8s.io/client-go`, `k8s.io/apimachinery` and `k8s.io/api` 0.37.2 → 0.37.3.
+- **Test deps** — `ginkgo/v2` 2.34.0 → 2.35.0.
+
 ## v0.1.6
 
 ### Changed
